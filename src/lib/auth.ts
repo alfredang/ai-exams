@@ -157,6 +157,11 @@ if (initialEnv.google) {
     Google({
       clientId: initialEnv.google.id,
       clientSecret: initialEnv.google.secret,
+      // Always show Google's account chooser. Without it Google silently
+      // reuses whichever account the browser last used, so a user with
+      // several Google accounts (personal + work) can't pick the right one.
+      // Applies to the web login and the iOS/Android browser handoff.
+      authorization: { params: { prompt: 'select_account' } },
       // The PrismaAdapter would normally block linking when a user exists
       // with the same email but no Account row. We opt in because every
       // social provider we support verifies the email upstream.

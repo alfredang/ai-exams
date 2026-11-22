@@ -32,7 +32,7 @@ export async function GET(req: Request) {
     response_type: 'code',
     scope: SCOPE,
     access_type: 'offline',
-    prompt: 'consent',
+    prompt: 'select_account consent', // always let the admin pick the mailbox
     include_granted_scopes: 'true'
   });
   return NextResponse.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
