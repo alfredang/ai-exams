@@ -156,12 +156,15 @@ curl -X POST https://exams.tertiaryinfotech.com/api/v1/registrations \
 | `courseRunId` | string, optional | The SSG course run ID. |
 | `remark` | string, optional | Defaults to `Registered from TMS`. |
 | `sendWelcomeEmail` | boolean, optional | Default `true`. `false` sends no email. |
-| `resendEmail` | boolean, optional | Default `false`. `true` emails the learner again even when nothing changed. |
+| `resendEmail` | boolean, optional | Default `false`. `true` emails the learner again, even when they already had access. |
 
-**201** for a new grant, **200** otherwise. Calling again for the same course run
-changes nothing and sends no email; a different `courseRunId` updates the record and
-its register date and emails the learner again. `registrationEmailSent` says whether the
-email went out (`welcomeEmailSent` is kept for older callers: true when it went to a new account).
+**201** for a new grant, **200** otherwise. The email goes out only when this call
+gives the learner the exam (`created: true` and `alreadyHadAccess: false`), or with
+`resendEmail: true`. Calling again for the same course run changes nothing; a different
+`courseRunId` updates the record and its register date but sends **no** email, since the
+learner already has access (trainers registered for every class would otherwise get it
+each time). `registrationEmailSent` says whether the email went out (`welcomeEmailSent`
+is kept for older callers: true when it went to a new account).
 
 ```json
 { "ok": true, "accountCreated": true, "created": true, "alreadyHadAccess": false, "welcomeEmailSent": true, "registrationEmailSent": true,

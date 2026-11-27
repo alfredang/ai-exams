@@ -34,10 +34,10 @@ const Body = z.object({
  * name, no password — the learner signs in with Google or an email code), then
  * grants ADMIN_GRANT and records the course run ID, register date and remark
  * on that grant, and emails the learner the exam link with the email-code
- * sign-in steps (PRACTICE_EXAM_REGISTRATION). Idempotent: calling again for the
- * same course run changes nothing and sends nothing (unless `resendEmail`); a
- * different course run updates the record and emails again.
- * `sendWelcomeEmail: false` suppresses the email.
+ * sign-in steps (PRACTICE_EXAM_REGISTRATION) — only when this call gave them the
+ * exam. Calling again changes nothing and sends nothing (unless `resendEmail`); a
+ * different course run updates the record but sends no email, because the
+ * learner already has access. `sendWelcomeEmail: false` suppresses the email.
  */
 export async function POST(req: Request) {
   const auth = await requireApiToken(req, SCOPE_ASSIGN_PRACTICE_EXAMS);
@@ -111,9 +111,12 @@ export async function POST(req: Request) {
     reRegistered = true;
   }
 
-  // One email per registration event: a new grant, a new class, or an explicit resend.
+  // Email only when this call gave the learner the exam (or on an explicit resend).
+  // A new course run for someone who already has access — a trainer MMS registers
+  // for every class, a learner moving to another class — updates the record but
+  // sends nothing: one trainer got this email ten times in three days (Nov 2026).
   let registrationEmailSent = false;
-  if (body.sendWelcomeEmail && (created || reRegistered || body.resendEmail)) {
+  if (body.sendWelcomeEmail && ((created && !alreadyHadAccess) || body.resendEmail)) {
     const { sendPracticeExamRegistrationEmail } = await import('@/lib/mail');
     registrationEmailSent = !!(await sendPracticeExamRegistrationEmail(user.id, exam, courseRunId).catch(() => null));
   }
