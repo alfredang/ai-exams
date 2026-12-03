@@ -18,6 +18,22 @@ const nextConfig = {
     config.resolve.alias.handlebars = handlebarsBrowserBuild;
     return config;
   },
+  async headers() {
+    // Search Console listed OG images (/og/product/*), fonts under
+    // /_next/static and icons as "Crawled - currently not indexed" on the
+    // tertiaryinfotech.com domain property, and validation failed on them.
+    // noindex moves them out of that report; browsers and social previews
+    // still load them normally. 2026-12-03.
+    const noindex = [{ key: 'X-Robots-Tag', value: 'noindex' }];
+    return [
+      { source: '/og/:path*', headers: noindex },
+      { source: '/_next/static/:path*', headers: noindex },
+      { source: '/favicon.ico', headers: noindex },
+      { source: '/icon.png', headers: noindex },
+      { source: '/apple-icon.png', headers: noindex },
+      { source: '/manifest.webmanifest', headers: noindex }
+    ];
+  },
   async redirects() {
     return [
       // Bare parents of real routes: anyone trimming a URL lands somewhere useful.
